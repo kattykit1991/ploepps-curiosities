@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PloeppsApi.Data;
 using PloeppsApi.Endpoints;
+using PloeppsApi.Errors;
 using PloeppsApi.Services;
 using Scalar.AspNetCore;
 
@@ -10,15 +11,32 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
+    ));
 
 // KAT: Register our backend services.
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
-// KAT: Validate incoming requests and standardize error responses.
+// KAT: Validate requests and standardize error responses.
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// KAT: Allow our local React frontend to communicate with Floof.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 // KAT: Generate API documentation for Scalar.
 builder.Services.AddOpenApi();
@@ -27,6 +45,7 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseCors("Frontend");
 
 if (app.Environment.IsDevelopment())
 {
@@ -47,5 +66,7 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/", () => "Welcome to Ploepp's Curiosities!");
 
 app.MapProductEndpoints();
+app.MapOrderEndpoints();
+app.MapReportEndpoints();
 
 app.Run();
