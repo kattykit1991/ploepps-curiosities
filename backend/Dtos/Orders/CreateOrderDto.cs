@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PloeppsApi.Dtos.Orders;
 
-// KAT: A new order contains at least one product.
+// Bestellformular für Floof. Required prüft, ob Items da ist, MinLength zählt die Positionen.
 public record CreateOrderDto(
     [Required]
     [MinLength(1)]

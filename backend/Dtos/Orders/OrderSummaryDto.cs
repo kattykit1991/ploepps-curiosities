@@ -1,6 +1,6 @@
 namespace PloeppsApi.Dtos.Orders;
 
-// KAT: A compact overview for the order history.
+// Die Vorschau fürs Bestellarchiv. ItemCount zählt gekaufte Stücke, auch mehrere vom selben Produkt.
 public record OrderSummaryDto(
     Guid Id,
     DateTimeOffset CreatedAt,

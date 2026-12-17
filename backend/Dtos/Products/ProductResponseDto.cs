@@ -1,6 +1,6 @@
 namespace PloeppsApi.Dtos.Products;
 
-// KAT: Product data returned by the API.
+// Antwortformular für Plöpp. Die Rückverweise auf Bestellpositionen bleiben in der Entity.
 public record ProductResponseDto(
     Guid Id,
     string Name,

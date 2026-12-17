@@ -16,28 +16,37 @@ public class ReportService : IReportService
     public async Task<DailyReportDto> GetDailyReportAsync(
         DateOnly date)
     {
-        // KAT: Define the beginning and end of the selected UTC day.
+        // =========================
+        // 1. WELCHER TAG?
+        // =========================
+        // UTC-Mitternacht bis zur nächsten UTC-Mitternacht. Der obere Rand ist exklusiv.
         var start = new DateTimeOffset(
             date.ToDateTime(TimeOnly.MinValue),
             TimeSpan.Zero
         );
 
-        var end = start.AddDays(1);
+        var end = start.AddDays(1); // Alles ab dieser Uhrzeit gehört in den nächsten Tagesbericht.
 
+        // Filter als Abfrage merken. Das ist noch keine geladene Liste.
         var orders = _context.Orders
             .AsNoTracking()
             .Where(o =>
                 o.CreatedAt >= start &&
                 o.CreatedAt < end);
 
-        // KAT: Let the database calculate the daily statistics.
+        // =========================
+        // 2. NIBBS ZÄHLT UND RECHNET
+        // =========================
+        // CountAsync und SumAsync schicken zwei SQL-Abfragen. Die Zahlen kommen fertig aus dem Lager.
         var orderCount = await orders.CountAsync();
 
         var totalRevenue = await orders
-            .SumAsync(o => o.TotalAmount);
+            .SumAsync(o => o.TotalAmount); // Gespeicherte Bestellbeträge verwenden, inklusive damaliger Preise.
 
-        // KAT: Group, calculate and sort before creating the DTOs.
-        // This allows EF Core to translate the query into SQL.
+        // SQL-Spickzettel 👻 SelectMany legt alle Positionen des Tages zusammen.
+        // GroupBy bildet pro Produkt einen Stapel, Sum zählt die Stücke je Stapel.
+        // Erst in eine einfache Form projizieren, dort sortieren und begrenzen.
+        // Damit kann EF Core die komplette Bestseller-Abfrage in SQL übersetzen.
         var topProductData = await orders
             .SelectMany(o => o.Items)
             .GroupBy(i => new
@@ -52,11 +61,11 @@ public class ReportService : IReportService
                 Quantity = g.Sum(i => i.Quantity)
             })
             .OrderByDescending(p => p.Quantity)
-            .ThenBy(p => p.ProductName)
-            .Take(3)
+            .ThenBy(p => p.ProductName) // Bei gleicher Stückzahl alphabetisch nach Produktname.
+            .Take(3) // SQLite liefert höchstens drei Treffer zurück.
             .ToListAsync();
 
-        // KAT: Convert the calculated results into response DTOs.
+        // Erst NACH ToListAsync in TopProductDto umpacken. Berechnung, Reihenfolge und Top 3 sind schon fertig.
         var topProducts = topProductData
             .Select(p => new TopProductDto(
                 p.ProductId,

@@ -1,6 +1,6 @@
 namespace PloeppsApi.Dtos.Reports;
 
-// KAT: Nibbs' daily sales report.
+// Nibbs’ Tageszettel mit UTC-Datum, Zahl der Bestellungen, Umsatz und bis zu drei Bestsellern.
 public record DailyReportDto(
     DateOnly Date,
     int OrderCount,

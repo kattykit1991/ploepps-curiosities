@@ -5,13 +5,17 @@ namespace PloeppsApi.Endpoints;
 
 public static class ProductEndpoints
 {
+    // this am ersten Parameter macht das zur Erweiterungsmethode. In Program steht dann app.MapProductEndpoints().
     public static RouteGroupBuilder MapProductEndpoints(
         this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/products")
-            .WithTags("Products");
+            .WithTags("Products"); // Scalar fasst die Routen unter Products zusammen.
 
-        // GET: Retrieve products with optional filters.
+        // =========================
+        // 1. REGAL LESEN (GET)
+        // =========================
+        // ASP.NET holt q, category und Preise aus der Query. Der Service kommt aus DI.
         group.MapGet("/", async (
             IProductService service,
             string? q,
@@ -19,6 +23,7 @@ public static class ProductEndpoints
             decimal? minPrice,
             decimal? maxPrice) =>
         {
+            // Fehlende Grenzen sind okay. Negative Werte oder ein Minimum über dem Maximum ergeben 400.
             if (minPrice < 0 ||
                 maxPrice < 0 ||
                 minPrice > maxPrice)
@@ -39,12 +44,13 @@ public static class ProductEndpoints
 
             return Results.Ok(products);
         })
+        // Name, Kurztext und erwartete Antwort landen als Metadaten in OpenAPI.
         .WithName("GetProducts")
         .WithSummary("Retrieve and filter products")
         .Produces<List<ProductResponseDto>>(200)
         .ProducesProblem(400);
 
-        // GET: Retrieve one product.
+        // :guid prüft das URL-Muster. Eine gültige, aber unbekannte GUID landet unten im 404.
         group.MapGet("/{id:guid}", async (
             Guid id,
             IProductService service) =>
@@ -66,13 +72,17 @@ public static class ProductEndpoints
         .Produces<ProductResponseDto>(200)
         .ProducesProblem(404);
 
-        // POST: Create a product.
+        // =========================
+        // 2. REGAL ÄNDERN (POST / PUT / DELETE)
+        // =========================
+        // JSON aus dem Body kommt als validiertes Formular beim Handler an.
         group.MapPost("/", async (
             CreateProductDto dto,
             IProductService service) =>
         {
             var product = await service.CreateAsync(dto);
 
+            // 201 + Location. Die URL führt zur neuen Kuriosität und im Body steht das Antwortformular.
             return Results.Created(
                 $"/products/{product.Id}",
                 product
@@ -83,7 +93,7 @@ public static class ProductEndpoints
         .Produces<ProductResponseDto>(201)
         .ProducesValidationProblem();
 
-        // PUT: Update a product.
+        // PUT mit Produkt-ID nimmt die neuen Werte für das ganze Formular entgegen.
         group.MapPut("/{id:guid}", async (
             Guid id,
             UpdateProductDto dto,
@@ -107,7 +117,7 @@ public static class ProductEndpoints
         .ProducesValidationProblem()
         .ProducesProblem(404);
 
-        // DELETE: Remove a product.
+        // DELETE liefert bei Erfolg 204 ganz ohne Body. Ein FK-Konflikt läuft über den globalen Handler.
         group.MapDelete("/{id:guid}", async (
             Guid id,
             IProductService service) =>

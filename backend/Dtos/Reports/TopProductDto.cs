@@ -1,6 +1,6 @@
 namespace PloeppsApi.Dtos.Reports;
 
-// KAT: One of the best-selling products of the day.
+// Ein Bestseller auf Nibbs’ Tageszettel. Quantity zählt alle verkauften Stücke dieser Kuriosität am Tag.
 public record TopProductDto(
     Guid ProductId,
     string ProductName,

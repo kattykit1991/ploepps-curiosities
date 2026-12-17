@@ -14,24 +14,29 @@ public class OrderService : IOrderService
         _context = context;
     }
 
-    // KAT: Retrieve a compact overview of all previous orders.
+    // =========================
+    // 1. BESTELLARCHIV LESEN
+    // =========================
+    // Select baut direkt kurze Antwortformulare. Neueste Bestellungen stehen oben.
     public async Task<List<OrderSummaryDto>> GetAllAsync()
     {
+        // AsNoTracking spart Änderungsverfolgung beim Lesen. ToListAsync bzw. FirstOrDefaultAsync schickt die Abfrage los.
         return await _context.Orders
             .AsNoTracking()
             .OrderByDescending(o => o.CreatedAt)
             .Select(o => new OrderSummaryDto(
                 o.Id,
                 o.CreatedAt,
-                o.Items.Sum(i => i.Quantity),
+                o.Items.Sum(i => i.Quantity), // Stückzahl aufsummieren. Drei gleiche Socken zählen als drei Stück.
                 o.TotalAmount
             ))
             .ToListAsync();
     }
 
-    // KAT: Retrieve a complete receipt for one order.
+    // Die Rechnung lädt zusätzlich die Zeilen. Stückpreis und Positionssumme kommen aus OrderItem.
     public async Task<OrderResponseDto?> GetByIdAsync(Guid id)
     {
+        // AsNoTracking spart Änderungsverfolgung beim Lesen. ToListAsync bzw. FirstOrDefaultAsync schickt die Abfrage los.
         return await _context.Orders
             .AsNoTracking()
             .Where(o => o.Id == id)
@@ -50,11 +55,14 @@ public class OrderService : IOrderService
             .FirstOrDefaultAsync();
     }
 
-    // KAT: Nibbs calculates prices using the database,
-    // not prices supplied by the customer.
+    // =========================
+    // 2. BESTELLUNG ZUSAMMENPACKEN
+    // =========================
+    // Das Formular nennt Produkte und Mengen. Nibbs holt alle verbindlichen Preise aus dem Lager.
     public async Task<OrderResponseDto> CreateAsync(
         CreateOrderDto dto)
     {
+        // Erst das Formular komplett prüfen. Bis hier wurde noch nichts ans Lager geschickt.
         if (dto.Items is null || dto.Items.Count == 0)
         {
             throw new ArgumentException(
@@ -71,15 +79,18 @@ public class OrderService : IOrderService
                 "Every order item requires a valid product and quantity.");
         }
 
+        // Distinct sammelt jede Produkt-ID einmal. Das reduziert die Datenbankabfrage auch bei doppelten Positionen.
         var productIds = dto.Items
             .Select(i => i.ProductId)
             .Distinct()
             .ToList();
 
+        // Einmal alle benötigten Produkte holen. Das Dictionary findet später zu jeder ID das passende Objekt.
         var products = await _context.Products
             .Where(p => productIds.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id);
 
+        // Wenn eine ID fehlt, bricht die ganze Bestellung hier ab. Keine halben Belege.
         if (products.Count != productIds.Count)
         {
             throw new ArgumentException(
@@ -88,6 +99,7 @@ public class OrderService : IOrderService
 
         var order = new Order();
 
+        // Für jede Formularzeile eine Belegzeile bauen. Der Dictionary-Zugriff ist nach der Existenzprüfung sicher.
         foreach (var requestedItem in dto.Items)
         {
             var product = products[requestedItem.ProductId];
@@ -99,20 +111,21 @@ public class OrderService : IOrderService
                 ProductId = product.Id,
                 Product = product,
                 Quantity = requestedItem.Quantity,
-                UnitPrice = product.Price,
-                LineTotal = product.Price * requestedItem.Quantity
+                UnitPrice = product.Price, // Kopie fürs Archiv. Spätere Änderungen am Regalpreis landen nicht hier.
+                LineTotal = product.Price * requestedItem.Quantity // Stückpreis × Menge auf dieser Zeile.
             };
 
             order.Items.Add(orderItem);
         }
 
-        order.TotalAmount = order.Items.Sum(i => i.LineTotal);
+        order.TotalAmount = order.Items.Sum(i => i.LineTotal); // Alle Positionssummen zum Rechnungsbetrag addieren.
 
-        // KAT: Save the complete order and its items together.
+        // EF verfolgt den Beleg samt Items als Ganzes. SaveChangesAsync schreibt den Graph in einer Transaktion. 💾
         _context.Orders.Add(order);
 
         await _context.SaveChangesAsync();
 
+        // Nach dem Speichern bekommt Plöpp die neue ID, Datum, Betrag und Positionen fürs Ergebnis.
         return new OrderResponseDto(
             order.Id,
             order.CreatedAt,
