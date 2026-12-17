@@ -15,6 +15,7 @@ public record UpdateProductDto(
     [StringLength(50, MinimumLength = 1)]
     string Category,
 
-    [Range(typeof(decimal), "0.01", "1000000")]
+    [Range(typeof(decimal), "0.01", "1000000",
+        ParseLimitsInInvariantCulture = true)]
     decimal Price
 );
