@@ -5,15 +5,17 @@ namespace PloeppsApi.Data;
 
 public static class DatabaseSeeder
 {
+    // Bekommt beim Start den DbContext aus dem kurz geöffneten DI-Scope.
+    // Der Task ist fertig, sobald der Leere-Check bzw. das Speichern durch ist.
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-        // KAT: Only fill the shelves if the product table is empty.
+        // Ist schon irgendwas im Regal? AnyAsync fragt nach Existenz und lädt keine Produktliste.
         if (await context.Products.AnyAsync())
         {
             return;
         }
 
-        // KAT: Ploepp's initial collection of questionable curiosities.
+        // Plöpps Erstausstattung. m am Preis macht aus der Zahl einen decimal-Wert.
         var products = new List<Product>
         {
             new()
@@ -88,7 +90,7 @@ public static class DatabaseSeeder
             }
         };
 
-        // KAT: Add the products and save them to the database.
+        // Erst alle neuen Produkte bei EF vormerken, dann mit einem SaveChangesAsync ins Lager schreiben. 💾
         context.Products.AddRange(products);
         await context.SaveChangesAsync();
     }

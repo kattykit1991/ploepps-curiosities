@@ -1,6 +1,6 @@
 namespace PloeppsApi.Dtos.Orders;
 
-// KAT: The complete receipt, including all purchased products.
+// Der ganze Beleg für Plöpp. Die einzelnen Positionen liegen als Liste in Items.
 public record OrderResponseDto(
     Guid Id,
     DateTimeOffset CreatedAt,

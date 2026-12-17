@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace PloeppsApi.Errors;
 
+// ASP.NET ruft dieses Interface auf, wenn ein Request mit einer Exception abbricht.
 public class GlobalExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<GlobalExceptionHandler> _logger;
@@ -20,9 +21,10 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        // KAT: Log technical errors without exposing them to customers.
+        // Der technische Fehler samt Stacktrace bleibt im Server-Log. Plöpp bekommt unten kurze, feste Texte.
         _logger.LogError(exception, "An API request failed.");
 
+        // Die switch-Arme liefern drei Werte zusammen. Aus Exception-Typ und Ursache wird eine HTTP-Antwort.
         var (statusCode, title, detail) = exception switch
         {
             BadHttpRequestException badRequest => (
@@ -37,11 +39,13 @@ public class GlobalExceptionHandler : IExceptionHandler
                 "One or more request values are invalid."
             ),
 
+            // EF packt Providerfehler in DbUpdateException. SQLite meldet Fremdschlüssel mit 787
+            // oder bei RESTRICT über seinen internen Trigger mit 1811. Beides geht hier als Konflikt raus.
             DbUpdateException
             {
                 InnerException: SqliteException
                 {
-                    SqliteExtendedErrorCode: 787
+                    SqliteExtendedErrorCode: 787 or 1811
                 }
             } => (
                 409,
@@ -58,6 +62,7 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         httpContext.Response.StatusCode = statusCode;
 
+        // ProblemDetails gibt Floofs Fehlerzettel feste Felder. Instance zeigt auf die betroffene Route.
         var problem = new ProblemDetails
         {
             Status = statusCode,
@@ -73,6 +78,6 @@ public class GlobalExceptionHandler : IExceptionHandler
             cancellationToken: cancellationToken
         );
 
-        return true;
+        return true; // Antwort ist geschrieben. Der nächste Handler braucht nichts mehr zu machen.
     }
 }

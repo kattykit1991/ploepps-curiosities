@@ -1,6 +1,6 @@
 namespace PloeppsApi.Dtos.Orders;
 
-// KAT: Represents one purchased product on the receipt.
+// Eine Zeile im Antwortformular: Menge, damaliger Stückpreis und Rechnung für genau diese Zeile.
 public record OrderItemResponseDto(
     Guid ProductId,
     string ProductName,

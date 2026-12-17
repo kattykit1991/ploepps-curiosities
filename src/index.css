@@ -1,1 +1,32 @@
-/* Platz für deine eigenen Projektstile. */
+/* Erst die CUTE_COZY-Bibliothek laden. Darunter kommen die kleinen Grundregeln fürs Projekt. */
+@import url("/styles/CUTE_COZY/style.css");
+
+/* =========================
+   1. BODEN FÜR DEN LADEN
+   ========================= */
+* {
+  box-sizing: border-box; /* Padding und Rand zählen in Breite und Höhe mit. */
+}
+
+html {
+  min-width: 320px; /* Unter 320px würde das Layout horizontal überstehen. */
+  min-height: 100%;
+}
+
+body {
+  margin: 0; /* Der Standardabstand des Browsers außenrum kommt weg. */
+  min-height: 100vh;
+  background: #FFF8F3; /* Warmer Hintergrund bis an die Fensterkante. */
+}
+
+/* Reacts Wurzel füllt auch bei kurzem Inhalt mindestens das Browserfenster. */
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit; /* Formulare benutzen dieselbe Schrift wie der Rest. */
+}

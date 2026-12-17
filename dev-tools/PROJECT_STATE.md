@@ -17,9 +17,8 @@ Das aktuelle Ziel / die aktuelle Stage.
 Nicht die komplette Projektvision – dafür gibt es PROJECT_START.md.
 -->
 
-- Establish the backend foundation.
-- Implement the data models and configure EF Core with SQLite.
-- Complete the WBS module project by 2026-12-18.
+- Final review of the WBS module project on `feature/frontend`.
+- Submission deadline: 2026-12-18.
 
 ---
 
@@ -35,18 +34,12 @@ Konkrete technische Details nur dann hier festhalten, wenn sie für das Verstän
 des aktuellen Zustands wirklich wichtig sind.
 -->
 
-Last updated: 2026-12-14
+Last updated: 2026-12-17
 
-- Project created using kat-create.
-- React, TypeScript and Vite frontend initialized.
-- CUTE_COZY design foundation selected.
-- Frontend successfully started using `npm run dev`.
-- ASP.NET Core Minimal API project created in `backend/`.
-- Backend successfully started on port 5090.
-- Default Hello World response verified in the browser.
-- Project requirements documented.
-- Frontend and backend are not connected yet.
-- Database, entities, services and custom endpoints are not implemented yet.
+- Shop, Inventory, Orders and Reports are connected to the Minimal API. The frontend uses the KATCODED CUTE_COZY foundation and the original product illustrations.
+- EF Core applies the initial SQLite migration in Development and seeds ten products on an empty product table. New orders store their own unit prices, line totals and total. Reports aggregate sales in SQLite by UTC day.
+- FR001–FR014 and FE001 are implemented and reviewed. API and SQL checks used isolated SQLite databases. Real Chrome browser checks covered Scalar and all four application areas. Both builds and frontend lint passed. See [PROJECT_TESTING.md](PROJECT_TESTING.md) for evidence.
+- Original KATCOMMENTS v0.2 added across 38 application files. The comment-only comparison used the source snapshot taken after the fixes.
 
 ---
 
@@ -59,9 +52,8 @@ Möglichst konkret, damit Future-Kat nicht erst wieder herausfinden muss,
 wo sie anfangen wollte.
 -->
 
-- Create the ASP.NET Core solution and add the existing backend project.
-- Install the required EF Core packages and local CLI tools.
-- Implement Product, Order and OrderItem entities.
+- Kat reviews the demo flow, keyboard focus, feedback and layouts on her own devices before submission. The open personal review is recorded in [PROJECT_TESTING.md](PROJECT_TESTING.md).
+- Review the working-tree diff and release the final commit and PR when satisfied.
 
 ---
 
@@ -75,8 +67,8 @@ Technische Mikrodetails dürfen direkt im Code kommentiert oder – wenn sie nur
 zwischengespeichert werden sollen – in NOTES.md geparkt werden.
 -->
 
-- No known technical issues at the current stage.
-- The deadline was moved to 2026-12-18, reducing the available development time.
+- The final technical run has no open mandatory failures.
+- Personal GUI and UX review is pending. The automated browser run used Chrome with synthetic data.
 
 ---
 
@@ -103,7 +95,7 @@ Kein Grund, den aktuellen Flow zu unterbrechen.
 Hier landet technischer oder struktureller Cleanup, der gerade nicht wichtig genug ist.
 -->
 
-- None at the current stage.
+- No cleanup pending for the submission scope.
 
 ---
 
@@ -125,15 +117,15 @@ Nicht jedes technische Detail konservieren:
 - WBS Software Engineering module project.
 - Based on Module Project I: Restaurant Orders.
 - Custom project theme approved by Renke.
-- Mandatory requirements are documented in PROJECT_REQUIREMENTS.md.
+- Mandatory requirements are documented in [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md).
 - Individual project.
 - Application language: English.
 - Frontend: React, TypeScript and Vite.
 - Backend: C# and ASP.NET Core Minimal API.
-- Planned persistence: EF Core and SQLite.
+- Persistence: EF Core and SQLite.
 - Frontend remains in the project root.
 - Backend is located in `backend/`.
-- Planned application areas: Shop, Inventory, Orders and Reports.
+- Application areas: Shop, Inventory, Orders and Reports.
 - No authentication or additional stretch goals.
 - Deadline and project completion: 2026-12-18.
 
